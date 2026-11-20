@@ -1,0 +1,22 @@
+
+# Ambientes virtuais
+.venv/
+venv/
+env/
+
+# Cache do Python
+__pycache__/
+*.py[cod]
+
+# Dataset e dados de treinamento
+dataset/
+dataset.zip
+textos/
+cache_ocr/
+
+# Arquivos temporários
+*.log
+.DS_Store
+
+# Configurações locais
+.env
