@@ -9,7 +9,7 @@ import requests
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-from main import PALAVRAS, ROTULOS, ler_mrz, ocr, orientar, preparar
+from src.api.main import PALAVRAS, ROTULOS, ler_mrz, ocr, orientar, preparar
 
 if os.name == "nt":
     pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
