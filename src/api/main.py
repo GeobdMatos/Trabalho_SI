@@ -2,6 +2,7 @@ import csv
 import os
 from pathlib import Path
 import re
+import shutil
 import warnings
 
 import cv2
@@ -22,6 +23,7 @@ PASTA_DATASET = BASE_DIR / "dataset"
 CSV_SAIDA = BASE_DIR / "features.csv"
 SEPARADOR = ";"  # o Excel em português separa colunas por ponto e vírgula
 EXTENSOES = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp"}
+ALVO_POR_CLASSE = 100
 
 if os.name == "nt":
     pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
@@ -155,13 +157,16 @@ def ler_mrz(img):
 
 
 class ExtratorPassaportes:
-    def __init__(self):
+    def __init__(self, mover_pastas=True, validar_balanceamento=True):
+        self.mover_pastas = mover_pastas
+        self.validar_balanceamento = validar_balanceamento
         self.imagens = []
 
         if not PASTA_DATASET.is_dir():
             raise SystemExit(f"Pasta não encontrada: {PASTA_DATASET}")
-        self.listarImagens(str(PASTA_DATASET))
+
         self.rotulos = self.carregarRotulos()
+        self.listarImagens(str(PASTA_DATASET))
         print(f"Imagens encontradas: {len(self.imagens)}")
         self.inicializarCSV()
 
@@ -204,6 +209,50 @@ class ExtratorPassaportes:
         with open(self.csv_path, "w", newline="", encoding="utf-8-sig") as f:
             csv.DictWriter(f, fieldnames=HEADERS, delimiter=SEPARADOR).writeheader()
 
+    def organizarPorPasta(self):
+        """Move cada imagem processada para dataset/<classe>/<nome_arquivo>."""
+        for classe in CLASSES:
+            (PASTA_DATASET / classe).mkdir(parents=True, exist_ok=True)
+
+        movidos = 0
+        for caminho_str in list(self.imagens):
+            origem = Path(caminho_str)
+            classe = self.rotulos.get(origem.name, "")
+            if not classe or not origem.exists():
+                continue
+            destino = PASTA_DATASET / classe / origem.name
+            if origem.resolve() != destino.resolve():
+                shutil.move(str(origem), str(destino))
+                movidos += 1
+
+        # Atualiza a lista para refletir os caminhos finais
+        self.imagens = []
+        self.listarImagens(str(PASTA_DATASET))
+        print(f"Imagens organizadas em subpastas: {movidos} movidas.")
+
+    def verificarBalanceamento(self):
+        """Confere se há exatamente ALVO_POR_CLASSE (100) imagens por classe."""
+        df = pd.read_csv(self.csv_path, sep=SEPARADOR, encoding="utf-8-sig")
+        contagem = df["classe"].fillna("").value_counts()
+        print("\nContagem por classe no features.csv:")
+        print(contagem.to_string())
+
+        faltantes = [c for c in CLASSES if int(contagem.get(c, 0)) != ALVO_POR_CLASSE]
+        if faltantes or len(df) != ALVO_POR_CLASSE * len(CLASSES):
+            print(
+                f"\nAviso: alvo é {ALVO_POR_CLASSE} por classe "
+                f"({ALVO_POR_CLASSE * len(CLASSES)} no total)."
+            )
+            for c in CLASSES:
+                qtd = int(contagem.get(c, 0))
+                diff = ALVO_POR_CLASSE - qtd
+                if diff > 0:
+                    print(f"  - '{c}': faltam {diff} imagem(ns)")
+                elif diff < 0:
+                    print(f"  - '{c}': sobram {abs(diff)} imagem(ns)")
+        else:
+            print(f"\nDataset balanceado: {ALVO_POR_CLASSE} imagens em cada classe!")
+
     def iniciar(self):
         extraidas = falhas = 0
         contagem = {"paisBrasil": 0, "mrzEstrangeiro": 0, "mrz": 0}
@@ -221,6 +270,12 @@ class ExtratorPassaportes:
             except Exception as err:
                 print("  erro:", err)
                 falhas += 1
+
+        if self.mover_pastas:
+            self.organizarPorPasta()
+
+        if self.validar_balanceamento:
+            self.verificarBalanceamento()
 
         print("\n" + "=" * 45)
         print("RESUMO")
@@ -265,7 +320,7 @@ class ExtratorPassaportes:
         return features
 
     def salvarCSV(self, features):
-        with open(self.csv_path, "a", newline="", encoding="utf-8") as f:
+        with open(self.csv_path, "a", newline="", encoding="utf-8-sig") as f:
             csv.DictWriter(f, fieldnames=HEADERS, delimiter=SEPARADOR).writerow(features)
 
     def listarImagens(self, pasta):
