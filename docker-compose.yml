@@ -1,6 +1,7 @@
 ﻿services:
   api:
     build: .
+    image: geobdmatos/trabalho-si-api:1.0
     container_name: trabalho-si-api
     ports:
       - "8000:8000"

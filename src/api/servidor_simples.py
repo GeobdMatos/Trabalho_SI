@@ -8,7 +8,7 @@ import pytesseract
 import requests
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-
+from pathlib import Path
 from src.api.main import PALAVRAS, ROTULOS, ler_mrz, ocr, orientar, preparar
 
 if os.name == "nt":
@@ -16,7 +16,9 @@ if os.name == "nt":
 else:
     pytesseract.pytesseract.tesseract_cmd = "tesseract"
 
-artefato = joblib.load("modelo_passaporte.joblib")
+BASE_DIR = Path(__file__).resolve().parents[2]
+CAMINHO_MODELO = BASE_DIR / "modelos" / "modelo_passaporte.joblib"
+artefato = joblib.load(CAMINHO_MODELO)
 modelo = artefato["modelo"]
 colunas_esperadas = artefato["colunas"]
 

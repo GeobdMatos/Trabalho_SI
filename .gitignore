@@ -1,22 +1,32 @@
-
-# Ambientes virtuais
+# Ambiente virtual
 .venv/
 venv/
-env/
 
-# Cache do Python
+# Python
 __pycache__/
-*.py[cod]
+*.pyc
 
-# Dataset e dados de treinamento
-dataset/
-dataset.zip
-textos/
+# Cache
 cache_ocr/
+.cache/
 
-# Arquivos temporários
-*.log
+# Datasets
+dados/
+dataset_dividido/
+
+# Modelos treinados
+modelos/
+*.keras
+*.h5
+*.joblib
+
+# Resultados
+resultados/
+resultados_notebook/
+
+# Arquivos do sistema
 .DS_Store
+Thumbs.db
 
-# Configurações locais
+# Segredos e variáveis de ambiente
 .env

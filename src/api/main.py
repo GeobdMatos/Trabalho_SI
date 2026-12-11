@@ -17,9 +17,9 @@ except Exception:
     read_mrz = None
 
 # Caminhos relativos a ESTE arquivo
-BASE_DIR = Path(__file__).resolve().parent
-PASTA_DATASET = BASE_DIR / "dataset"
-CSV_SAIDA = BASE_DIR / "features.csv"
+BASE_DIR = Path(__file__).resolve().parents[2]
+PASTA_DATASET = BASE_DIR / "dados" / "dataset"
+CSV_SAIDA = BASE_DIR / "dados" / "features.csv"
 SEPARADOR = ";"  # o Excel em português separa colunas por ponto e vírgula
 EXTENSOES = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp"}
 

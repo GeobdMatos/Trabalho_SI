@@ -30,7 +30,7 @@ def grupo_da_imagem(nome):
 
 # Classe responsavel para treinar os modelos de classificacao e salvar o melhor modelo
 class TreinadorModelos:
-    def __init__(self, csv_path=BASE_DIR / "features.csv"):
+    def __init__(self, csv_path=BASE_DIR /"dados" / "features.csv"):
         self.csv_path = csv_path
         self.resultados = {}
         self.modelosTreinados = {}
